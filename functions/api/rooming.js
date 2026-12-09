@@ -39,6 +39,20 @@ const PLANS = {
       'Max Fredkin': 1, 'Corso Rosati': 1, 'Max Savage': 1, 'Will Reister': 1,
     },
   },
+  'allegra-aaron-origins': {
+    label: 'Ally & Aaron Wedding Warmup: Origins rooms, Jan 5 to 7',
+    subject: 'Origins room plan',
+    types: ['Lodge', 'Jupiter', 'Saturn', 'Mercury', 'Vertigo'],
+    unit: 'bedrooms',
+    replyTo: { address: 'allyreister@gmail.com', name: 'Ally Reister' },
+    caps: { Lodge: 2, Jupiter: 2, Saturn: 2, Mercury: 2, Vertigo: 2 },
+    guests: {
+      'Ally and Aaron': 2, 'Brett and Madi': 2, 'Mika and Nolan': 2, 'Camille and Kendrick': 2,
+      'Jake and Julia': 2, 'Chris and Francesca': 2, 'Aneesha and Gautham': 2, 'Praniti and Apricot': 2,
+      'Hriday and Karly': 2, 'Nitika and Harrison': 2, 'Max Siegelman': 1, 'Abby Bauer': 1,
+      'Max Fredkin': 1, 'Corso Rosati': 1, 'Max Savage': 1, 'Will Reister': 1, 'Nadav Gavrielov': 1,
+    },
+  },
 };
 
 function cors(origin) {
