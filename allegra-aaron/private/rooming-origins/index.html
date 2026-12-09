@@ -121,7 +121,7 @@ textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3
 .done .circle svg { width: 34px; height: 34px; stroke: var(--accent); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .done .lead { margin: 0 auto; }
 
-.maps { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 26px; }
+.maps { display: grid; grid-template-columns: 1fr; gap: 14px; margin-top: 26px; }
 @media (max-width: 800px) { .maps { grid-template-columns: 1fr; } }
 .maps figure { background: var(--card); border-radius: var(--r); box-shadow: var(--shadow); padding: 10px; }
 .maps img { width: 100%; height: auto; display: block; border-radius: 10px; }
@@ -131,6 +131,14 @@ textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3
 .unit .rooms { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
 .room .bt { font-size: 12px; color: var(--ink3); margin-top: 8px; }
 .opt { margin-top: 30px; }
+.pmap { position: relative; width: 100%; border-radius: 10px; overflow: hidden; }
+.pmap img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 0; }
+.pin { position: absolute; transform: translate(-50%, -50%); padding: 3px 8px; border-radius: 999px; background: rgba(255,255,255,.95); border: 2px solid var(--rose); color: var(--ink); font: inherit; font-size: 11px; font-weight: 600; cursor: pointer; white-space: nowrap; z-index: 2; line-height: 1.3; transition: transform .12s; }
+.pin.taken { background: var(--rose); color: #fff; border-color: #fff; }
+.pin.hl { transform: translate(-50%, -50%) scale(1.25); z-index: 3; box-shadow: 0 0 0 4px rgba(231,157,155,.45); }
+.pin small { font-weight: 500; opacity: .85; margin-left: 4px; }
+.room.hl { box-shadow: 0 0 0 3px var(--accentSoft), var(--shadow); }
+@media (max-width: 800px) { .pin { font-size: 10px; padding: 2px 6px; } }
 .opt summary { cursor: pointer; font-weight: 500; font-size: 14px; color: var(--ink2); }
 .opt[open] summary { margin-bottom: 6px; }
 </style>
@@ -140,15 +148,15 @@ textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3
   <img class="logo" src="logo.svg" alt="Amore Para&iacute;so">
   <div class="eyebrow">Ally &amp; Aaron &middot; Wedding Warmup</div>
   <h1>Who sleeps where at Origins</h1>
-  <p class="lead">January 5 to 7. Your group has five lodges at Origins Floral and three villas at Origins Astral: Mercury, Saturn and Jupiter. That is 14 bedrooms for 27 people. We placed the singles the way we suggested; move anyone you like, place the couples, then send it to us and we pass it to Origins.</p>
+  <p class="lead">January 5 to 7. Your group has five lodges at Origins Floral and three villas at Origins Astral: Mercury, Saturn and Jupiter. That is 14 bedrooms for 27 people, all marked on the maps. We placed the singles the way we suggested; move anyone you like, place the couples, then send it to us and we pass it to Origins.</p>
   <div class="steps">
     <span><b>1</b>Drag a name to a bedroom</span>
     <span><b>2</b>Send it to Stefano</span>
   </div>
 
   <div class="maps">
-    <figure><img src="floral.webp" alt="Map of Origins Floral"><figcaption><b>Origins Floral.</b> Five of the six lodges are yours. Each has one bedroom and a balcony with a wood-fired hot tub.</figcaption></figure>
-    <figure><img src="astral.webp" alt="Map of Origins Astral"><figcaption><b>Origins Astral.</b> Mercury, Saturn and Jupiter are three of the seven villas here, about a 15 minute walk from Floral.</figcaption></figure>
+    <figure><div class="pmap" id="map-floral" style="aspect-ratio:1600/1029"><img src="floral.webp" alt="Map of Origins Floral"></div><figcaption><b>Origins Floral.</b> The six lodges, numbered 1 to 6; five of them are yours. Tap a number to see who is in it.</figcaption></figure>
+    <figure><div class="pmap" id="map-astral" style="aspect-ratio:1600/1027"><img src="astral.webp" alt="Map of Origins Astral"></div><figcaption><b>Origins Astral.</b> Your three villas, Jupiter, Saturn and Mercury, close to the pool and the restaurant. Floral is about a 15 minute walk.</figcaption></figure>
   </div>
 
   <div class="layout">
@@ -214,14 +222,14 @@ textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3
   ];
   // Bed types: only what Origins told us (Jupiter and Saturn). Others are confirmed by Origins.
   var UNITS = [
-    { key: 'Lodge', title: 'Floral lodges', pill: '5 lodges &middot; 1 bedroom each', sub: 'Private lodges with a wood-fired hot tub on the balcony. Ideal for couples.',
-      rooms: [['L1','Lodge 1',''],['L2','Lodge 2',''],['L3','Lodge 3',''],['L4','Lodge 4',''],['L5','Lodge 5','']] },
+    { key: 'Lodge', title: 'Floral lodges', pill: '5 lodges &middot; 1 bedroom each', sub: 'Private lodges with a wood-fired hot tub on the balcony. Ideal for couples. Five of these six are yours; one is already taken and Origins will tell us which, so use any five for now.',
+      rooms: [['Neblina','1 · Neblina',''],['Tucan','2 · Tucan',''],['Mariola','3 · Mariola',''],['Manzano','4 · Manzano',''],['Morada','5 · Morada',''],['Mandarina','6 · Mandarina','']] },
     { key: 'Jupiter', title: 'Villa Jupiter', pill: '4 bedrooms', sub: 'Astral. Two king bedrooms upstairs, two twin rooms downstairs.',
       rooms: [['J1','King bedroom 1','King bed, upstairs'],['J2','King bedroom 2','King bed, upstairs'],['J3','Twin room 1','Two single beds, downstairs'],['J4','Twin room 2','Two single beds, downstairs']] },
-    { key: 'Saturn', title: 'Villa Saturn', pill: '3 bedrooms', sub: 'Astral. One king bedroom and two twin rooms. This villa has no pool.',
+    { key: 'Saturn', title: 'Villa Saturn', pill: '3 bedrooms', sub: 'Astral. King bedroom and one twin room downstairs, one twin room upstairs. This villa has no pool.',
       rooms: [['S1','King bedroom','King bed'],['S2','Twin room 1','Two single beds'],['S3','Twin room 2','Two single beds']] },
-    { key: 'Mercury', title: 'Villa Mercury', pill: '2 bedrooms', sub: 'Astral. Origins confirms the beds.',
-      rooms: [['M1','Bedroom 1',''],['M2','Bedroom 2','']] }
+    { key: 'Mercury', title: 'Villa Mercury', pill: '2 bedrooms', sub: 'Astral. One king bedroom and one twin room, each with its own bathroom, either side of the living area.',
+      rooms: [['M1','King bedroom','King bed'],['M2','Twin room','Two single beds']] }
   ];
   var OPT = [
     { key: 'Vertigo', title: 'Villa Vertigo', pill: '3 bedrooms &middot; extra cost', sub: 'Floral. Origins confirms the beds.',
@@ -293,6 +301,7 @@ textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3
       var room = roomById[t];
       var add = el.parentNode === list ? 0 : byId[el.dataset.id].p;
       if (people(list) + add > room.cap) { flash(room.label + ' fits up to ' + room.cap + '.'); return; }
+      if (room.unit === 'Lodge' && add && people(list) === 0 && lodgesUsed() >= 5) { flash('Five lodges are yours. Free one up first.'); return; }
     }
     list.appendChild(el); el.classList.remove('sel'); selected = null; refresh();
   }
@@ -323,6 +332,7 @@ textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3
       placed += chips.length; ppl += n; if (n) { used++; if (t.unit === 'Vertigo') extra++; }
     });
     if (extra) $('optWrap').open = true;
+    paintPins();
     var left = PARTIES.length - placed;
     $('poolCount').textContent = left ? left : '';
     if (!selected) {
@@ -334,8 +344,54 @@ textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3
     save();
   }
 
+  // Pin positions from Origins' own interactive maps on originslodge.com (percent of the same map images).
+  var PINS = [
+    { map: 'map-astral', x: 28, y: 70, label: 'Jupiter', rooms: ['J1','J2','J3','J4'], cap: 8 },
+    { map: 'map-astral', x: 30, y: 55, label: 'Saturn', rooms: ['S1','S2','S3'], cap: 6 },
+    { map: 'map-astral', x: 30, y: 76.5, label: 'Mercury', rooms: ['M1','M2'], cap: 4 },
+    { map: 'map-floral', x: 44.7, y: 49, label: '1', name: 'Neblina', rooms: ['Neblina'], cap: 2 },
+    { map: 'map-floral', x: 48, y: 59.3, label: '2', name: 'Tucan', rooms: ['Tucan'], cap: 2 },
+    { map: 'map-floral', x: 54, y: 59, label: '3', name: 'Mariola', rooms: ['Mariola'], cap: 2 },
+    { map: 'map-floral', x: 61.5, y: 41.5, label: '4', name: 'Manzano', rooms: ['Manzano'], cap: 2 },
+    { map: 'map-floral', x: 59.5, y: 60.5, label: '5', name: 'Morada', rooms: ['Morada'], cap: 2 },
+    { map: 'map-floral', x: 65, y: 58, label: '6', name: 'Mandarina', rooms: ['Mandarina'], cap: 2 }
+  ];
+  function hlRooms(pin, on) { pin.rooms.forEach(function (r) { var c = $('room-' + r); if (c) c.classList.toggle('hl', on); }); pin.el.classList.toggle('hl', on); }
+  function buildPins() {
+    PINS.forEach(function (pin) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'pin';
+      b.style.left = pin.x + '%'; b.style.top = pin.y + '%';
+      pin.el = b; $(pin.map).appendChild(b);
+      b.addEventListener('click', function () {
+        if (selected && pin.rooms.length === 1) { move(selected, listOf(pin.rooms[0])); return; }
+        var c = $('room-' + pin.rooms[0]); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        hlRooms(pin, true); setTimeout(function () { hlRooms(pin, false); }, 1600);
+      });
+      b.addEventListener('mouseenter', function () { hlRooms(pin, true); });
+      b.addEventListener('mouseleave', function () { hlRooms(pin, false); });
+    });
+    ROOMS.forEach(function (t) {
+      var pin = PINS.filter(function (p) { return p.rooms.indexOf(t.id) > -1; })[0]; if (!pin) return;
+      var card = $('room-' + t.id);
+      card.addEventListener('mouseenter', function () { pin.el.classList.add('hl'); });
+      card.addEventListener('mouseleave', function () { pin.el.classList.remove('hl'); });
+    });
+  }
+  function paintPins() {
+    PINS.forEach(function (pin) {
+      var n = 0, names = [];
+      pin.rooms.forEach(function (r) { var l = listOf(r); n += people(l); l.querySelectorAll('.chip').forEach(function (c) { names.push(byId[c.dataset.id].n); }); });
+      pin.el.classList.toggle('taken', n > 0);
+      pin.el.innerHTML = ''; pin.el.appendChild(document.createTextNode(pin.label));
+      if (pin.rooms.length > 1) { var sm = document.createElement('small'); sm.textContent = n + '/' + pin.cap; pin.el.appendChild(sm); }
+      var nm = pin.name || pin.label; pin.el.title = names.length ? nm + ': ' + names.join(', ') : nm + ': free';
+    });
+  }
+  function lodgesUsed() { var n = 0; ROOMS.forEach(function (t) { if (t.unit === 'Lodge' && people(listOf(t.id)) > 0) n++; }); return n; }
+
   buildUnits(UNITS, $('units'));
   buildUnits(OPT, $('optUnits'));
+  buildPins();
   document.querySelector('.pool').addEventListener('click', function () { if (selected) move(selected, $('pool')); });
   var saved = load();
   place(saved ? saved.place : START);
@@ -346,7 +402,10 @@ textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3
       group: 'rooms', animation: 160, ghostClass: 'ghost', dragClass: 'drag', delay: 120, delayOnTouchOnly: true,
       onMove: function (evt) {
         var to = evt.to; if (to.dataset.room === 'pool' || evt.from === to) return true;
-        return people(to) + byId[evt.dragged.dataset.id].p <= roomById[to.dataset.room].cap;
+        var rm = roomById[to.dataset.room], fr = roomById[evt.from.dataset.room];
+        var freesOne = fr && fr.unit === 'Lodge' && people(evt.from) === byId[evt.dragged.dataset.id].p;
+        if (rm.unit === 'Lodge' && people(to) === 0 && lodgesUsed() >= 5 && !freesOne) return false;
+        return people(to) + byId[evt.dragged.dataset.id].p <= rm.cap;
       },
       onEnd: function () { if (selected) { selected.classList.remove('sel'); selected = null; } refresh(); }
     });
