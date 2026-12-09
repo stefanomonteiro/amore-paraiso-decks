@@ -148,7 +148,7 @@ textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3
   <img class="logo" src="logo.svg" alt="Amore Para&iacute;so">
   <div class="eyebrow">Ally &amp; Aaron &middot; Wedding Warmup</div>
   <h1>Who sleeps where at Origins</h1>
-  <p class="lead">January 5 to 7. Your group has five lodges at Origins Floral and three villas at Origins Astral: Mercury, Saturn and Jupiter. That is 14 bedrooms for 27 people, all marked on the maps. We placed the singles the way we suggested; move anyone you like, place the couples, then send it to us and we pass it to Origins.</p>
+  <p class="lead">January 5 to 7. Your group has five lodges at Origins Floral and three villas at Origins Astral: Mercury, Saturn and Jupiter. That is 14 bedrooms for 27 people, all marked on the maps. Place everyone, then send it to us and we pass it to Origins.</p>
   <div class="steps">
     <span><b>1</b>Drag a name to a bedroom</span>
     <span><b>2</b>Send it to Stefano</span>
@@ -169,11 +169,7 @@ textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3
     <main>
       <div id="units"></div>
 
-      <details class="opt" id="optWrap">
-        <summary>Need one more room? Villa Vertigo (extra cost)</summary>
-        <p class="sub">Origins also offered Villa Vertigo at Floral, three more bedrooms. It is not in the 14, so it would cost extra; we would ask Origins for the price before anything is booked.</p>
-        <div id="optUnits"></div>
-      </details>
+      
 
       <div class="notes">
         <label for="notes">Anything we should tell Origins?</label>
@@ -231,12 +227,9 @@ textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3
     { key: 'Mercury', title: 'Villa Mercury', pill: '2 bedrooms', sub: 'Astral. One king bedroom and one twin room, each with its own bathroom, either side of the living area.',
       rooms: [['M1','King bedroom','King bed'],['M2','Twin room','Two single beds']] }
   ];
-  var OPT = [
-    { key: 'Vertigo', title: 'Villa Vertigo', pill: '3 bedrooms &middot; extra cost', sub: 'Floral. Origins confirms the beds.',
-      rooms: [['V1','Bedroom 1',''],['V2','Bedroom 2',''],['V3','Bedroom 3','']] }
-  ];
-  var START = { ab: 'J3', mf: 'J3', cr: 'J4', msa: 'J4', wr: 'S2', msi: 'S2', ng: 'S3' };
-  var KEY = 'aa-origins-rooming-v1';
+  var OPT = [];
+  var START = {};
+  var KEY = 'aa-origins-rooming-v2';
   var byId = {}; PARTIES.forEach(function (p) { byId[p.id] = p; });
   var ROOMS = [], roomById = {};
   UNITS.concat(OPT).forEach(function (u) { u.rooms.forEach(function (r) { var o = { id: r[0], label: r[1], bed: r[2], unit: u.key, title: u.title, cap: 2 }; ROOMS.push(o); roomById[o.id] = o; }); });
@@ -331,14 +324,13 @@ textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3
       card.classList.toggle('free', n === 0);
       placed += chips.length; ppl += n; if (n) { used++; if (t.unit === 'Vertigo') extra++; }
     });
-    if (extra) $('optWrap').open = true;
     paintPins();
     var left = PARTIES.length - placed;
     $('poolCount').textContent = left ? left : '';
     if (!selected) {
       $('status').innerHTML = left
         ? '<b>' + left + '</b> ' + (left === 1 ? 'name' : 'names') + ' still to place &middot; ' + used + ' of ' + MAIN + ' bedrooms used'
-        : '<b>' + ppl + ' people</b> in ' + used + ' bedrooms' + (extra ? ' &middot; ' + extra + ' in Villa Vertigo (extra cost)' : '');
+        : '<b>' + ppl + ' people</b> in ' + used + ' bedrooms';
     }
     $('send').disabled = left > 0;
     save();
@@ -390,8 +382,7 @@ textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3
   function lodgesUsed() { var n = 0; ROOMS.forEach(function (t) { if (t.unit === 'Lodge' && people(listOf(t.id)) > 0) n++; }); return n; }
 
   buildUnits(UNITS, $('units'));
-  buildUnits(OPT, $('optUnits'));
-  buildPins();
+    buildPins();
   document.querySelector('.pool').addEventListener('click', function () { if (selected) move(selected, $('pool')); });
   var saved = load();
   place(saved ? saved.place : START);
@@ -413,7 +404,7 @@ textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3
 
   $('notes').addEventListener('input', save);
   $('reset').addEventListener('click', function () {
-    if (!confirm('Go back to our suggestion and start again?')) return;
+    if (!confirm('Take everyone out of the rooms and start again?')) return;
     document.querySelectorAll('.chip').forEach(function (c) { c.remove(); });
     selected = null; place(START); refresh();
   });
