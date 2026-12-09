@@ -136,6 +136,12 @@ textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3
 .pin { position: absolute; transform: translate(-50%, -50%); padding: 3px 8px; border-radius: 999px; background: rgba(255,255,255,.95); border: 2px solid var(--rose); color: var(--ink); font: inherit; font-size: 11px; font-weight: 600; cursor: pointer; white-space: nowrap; z-index: 2; line-height: 1.3; transition: transform .12s; }
 .pin.taken { background: var(--rose); color: #fff; border-color: #fff; }
 .pin.hl { transform: translate(-50%, -50%) scale(1.25); z-index: 3; box-shadow: 0 0 0 4px rgba(231,157,155,.45); }
+.tip { position: absolute; z-index: 6; transform: translate(-50%, calc(-100% - 16px)); background: #fff; color: var(--ink); border-radius: 10px; box-shadow: 0 6px 22px rgba(31,42,46,.2); padding: 9px 12px; font-size: 12.5px; line-height: 1.45; min-width: 150px; max-width: 260px; pointer-events: none; display: none; }
+.tip.on { display: block; }
+.tip b { display: block; font-weight: 600; font-size: 13px; margin-bottom: 3px; }
+.tip .r { color: var(--ink3); font-size: 11.5px; margin-top: 4px; }
+.tip .e { color: var(--ink3); font-style: italic; }
+.tip::after { content: ''; position: absolute; left: 50%; bottom: -6px; transform: translateX(-50%) rotate(45deg); width: 12px; height: 12px; background: #fff; }
 .pin small { font-weight: 500; opacity: .85; margin-left: 4px; }
 .room.hl { box-shadow: 0 0 0 3px var(--accentSoft), var(--shadow); }
 @media (max-width: 800px) { .pin { font-size: 10px; padding: 2px 6px; } }
@@ -348,8 +354,25 @@ textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3
     { map: 'map-floral', x: 59.5, y: 60.5, label: '5', name: 'Morada', rooms: ['Morada'], cap: 2 },
     { map: 'map-floral', x: 65, y: 58, label: '6', name: 'Mandarina', rooms: ['Mandarina'], cap: 2 }
   ];
-  function hlRooms(pin, on) { pin.rooms.forEach(function (r) { var c = $('room-' + r); if (c) c.classList.toggle('hl', on); }); pin.el.classList.toggle('hl', on); }
+  function showTip(pin, on) {
+    var tip = $('tip-' + pin.map);
+    if (!on) { tip.classList.remove('on'); return; }
+    tip.innerHTML = '';
+    var h = document.createElement('b'); h.textContent = pin.name ? pin.label + ' \u00b7 ' + pin.name : 'Villa ' + pin.label; tip.appendChild(h);
+    pin.rooms.forEach(function (r) {
+      var t = roomById[r], names = [];
+      listOf(r).querySelectorAll('.chip').forEach(function (c) { names.push(byId[c.dataset.id].n); });
+      if (pin.rooms.length > 1) { var lab = document.createElement('div'); lab.className = 'r'; lab.textContent = t.label; tip.appendChild(lab); }
+      var d = document.createElement('div');
+      if (names.length) d.textContent = names.join(', '); else { d.className = 'e'; d.textContent = 'Nobody yet'; }
+      tip.appendChild(d);
+    });
+    tip.style.left = Math.min(Math.max(pin.x, 14), 86) + '%'; tip.style.top = pin.y + '%';
+    tip.classList.add('on');
+  }
+  function hlRooms(pin, on) { showTip(pin, on); pin.rooms.forEach(function (r) { var c = $('room-' + r); if (c) c.classList.toggle('hl', on); }); pin.el.classList.toggle('hl', on); }
   function buildPins() {
+    ['map-astral','map-floral'].forEach(function (m) { var t = document.createElement('div'); t.className = 'tip'; t.id = 'tip-' + m; $(m).appendChild(t); });
     PINS.forEach(function (pin) {
       var b = document.createElement('button'); b.type = 'button'; b.className = 'pin';
       b.style.left = pin.x + '%'; b.style.top = pin.y + '%';
@@ -357,7 +380,7 @@ textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3
       b.addEventListener('click', function () {
         if (selected && pin.rooms.length === 1) { move(selected, listOf(pin.rooms[0])); return; }
         var c = $('room-' + pin.rooms[0]); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        hlRooms(pin, true); setTimeout(function () { hlRooms(pin, false); }, 1600);
+        hlRooms(pin, true); setTimeout(function () { pin.rooms.forEach(function (r) { var c = $('room-' + r); if (c) c.classList.remove('hl'); }); pin.el.classList.remove('hl'); }, 1600);
       });
       b.addEventListener('mouseenter', function () { hlRooms(pin, true); });
       b.addEventListener('mouseleave', function () { hlRooms(pin, false); });
@@ -376,13 +399,14 @@ textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3
       pin.el.classList.toggle('taken', n > 0);
       pin.el.innerHTML = ''; pin.el.appendChild(document.createTextNode(pin.label));
       if (pin.rooms.length > 1) { var sm = document.createElement('small'); sm.textContent = n + '/' + pin.cap; pin.el.appendChild(sm); }
-      var nm = pin.name || pin.label; pin.el.title = names.length ? nm + ': ' + names.join(', ') : nm + ': free';
+      pin.el.setAttribute('aria-label', (pin.name || 'Villa ' + pin.label) + (names.length ? ': ' + names.join(', ') : ': nobody yet'));
     });
   }
   function lodgesUsed() { var n = 0; ROOMS.forEach(function (t) { if (t.unit === 'Lodge' && people(listOf(t.id)) > 0) n++; }); return n; }
 
   buildUnits(UNITS, $('units'));
     buildPins();
+  document.addEventListener('click', function (e) { if (!e.target.closest('.pin')) document.querySelectorAll('.tip.on').forEach(function (t) { t.classList.remove('on'); }); });
   document.querySelector('.pool').addEventListener('click', function () { if (selected) move(selected, $('pool')); });
   var saved = load();
   place(saved ? saved.place : START);
