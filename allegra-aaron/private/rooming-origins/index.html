@@ -225,7 +225,7 @@ textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3
   ];
   // Bed types: only what Origins told us (Jupiter and Saturn). Others are confirmed by Origins.
   var UNITS = [
-    { key: 'Lodge', title: 'Floral lodges', pill: '5 lodges &middot; 1 bedroom each', sub: 'Private lodges with a wood-fired hot tub on the balcony. Ideal for couples. Five of these six are yours; one is already taken and Origins will tell us which, so use any five for now.',
+    { key: 'Lodge', title: 'Floral lodges', pill: '5 of the 6 lodges are yours', sub: 'Private lodges with a wood-fired hot tub on the balcony. Ideal for couples. Only five of the six are free for your dates: Origins has already booked one and will tell us which. Use any five for now; the sixth will not take a name.',
       rooms: [['Neblina','1 · Neblina',''],['Tucan','2 · Tucan',''],['Mariola','3 · Mariola',''],['Manzano','4 · Manzano',''],['Morada','5 · Morada',''],['Mandarina','6 · Mandarina','']] },
     { key: 'Jupiter', title: 'Villa Jupiter', pill: '4 bedrooms', sub: 'Astral. Two king bedrooms upstairs, two twin rooms downstairs.',
       rooms: [['J1','King bedroom 1','King bed, upstairs'],['J2','King bedroom 2','King bed, upstairs'],['J3','Twin room 1','Two single beds, downstairs'],['J4','Twin room 2','Two single beds, downstairs']] },
@@ -244,6 +244,8 @@ textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3
   var ROOMS = [], roomById = {};
   UNITS.concat(OPT).forEach(function (u) { u.rooms.forEach(function (r) { var o = { id: r[0], label: r[1], bed: r[2], unit: u.key, title: u.title, cap: 2 }; ROOMS.push(o); roomById[o.id] = o; }); });
   var MAIN = 14;
+  var LODGE_MSG = 'Only five lodges are free for your dates (Origins has already booked one). Take a couple out of a lodge first, or use a villa bedroom.';
+  var lodgeBlocked = false;
   var selected = null;
   var $ = function (id) { return document.getElementById(id); };
 
@@ -304,7 +306,7 @@ textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3
       var room = roomById[t];
       var add = el.parentNode === list ? 0 : byId[el.dataset.id].p;
       if (people(list) + add > room.cap) { flash(room.label + ' fits up to ' + room.cap + '.'); return; }
-      if (room.unit === 'Lodge' && add && people(list) === 0 && lodgesUsed() >= 5) { flash('Five lodges are yours. Free one up first.'); return; }
+      if (room.unit === 'Lodge' && add && people(list) === 0 && lodgesUsed() >= 5) { flash(LODGE_MSG); return; }
     }
     list.appendChild(el); el.classList.remove('sel'); selected = null; refresh();
   }
@@ -425,10 +427,10 @@ textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3
         var to = evt.to; if (to.dataset.room === 'pool' || evt.from === to) return true;
         var rm = roomById[to.dataset.room], fr = roomById[evt.from.dataset.room];
         var freesOne = fr && fr.unit === 'Lodge' && people(evt.from) === byId[evt.dragged.dataset.id].p;
-        if (rm.unit === 'Lodge' && people(to) === 0 && lodgesUsed() >= 5 && !freesOne) return false;
+        if (rm.unit === 'Lodge' && people(to) === 0 && lodgesUsed() >= 5 && !freesOne) { lodgeBlocked = true; return false; }
         return people(to) + byId[evt.dragged.dataset.id].p <= rm.cap;
       },
-      onEnd: function () { if (selected) { selected.classList.remove('sel'); selected = null; } refresh(); }
+      onEnd: function () { if (selected) { selected.classList.remove('sel'); selected = null; } refresh(); if (lodgeBlocked) { lodgeBlocked = false; flash(LODGE_MSG); } }
     });
   });
 
