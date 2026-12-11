@@ -161,7 +161,7 @@ textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3
   </div>
 
   <div class="maps">
-    <figure><div class="pmap" id="map-floral" style="aspect-ratio:1600/1029"><img src="floral.webp" alt="Map of Origins Floral"></div><figcaption><b>Origins Floral.</b> The six lodges, numbered 1 to 6; five of them are yours. Tap a number to see who is in it.</figcaption></figure>
+    <figure><div class="pmap" id="map-floral" style="aspect-ratio:1600/1029"><img src="floral.webp" alt="Map of Origins Floral"></div><figcaption><b>Origins Floral.</b> The six lodges, numbered 1 to 6 (five of them are yours), and Villa Vertigo, the optional extra villa. Tap a pin to see who is in it.</figcaption></figure>
     <figure><div class="pmap" id="map-astral" style="aspect-ratio:1600/1027"><img src="astral.webp" alt="Map of Origins Astral"></div><figcaption><b>Origins Astral.</b> Your three villas, Jupiter, Saturn and Mercury, close to the pool and the restaurant. Floral is about a 15 minute walk.</figcaption></figure>
   </div>
 
@@ -356,7 +356,8 @@ textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3
     { map: 'map-floral', x: 54, y: 59, label: '3', name: 'Mariola', rooms: ['Mariola'], cap: 2 },
     { map: 'map-floral', x: 61.5, y: 41.5, label: '4', name: 'Manzano', rooms: ['Manzano'], cap: 2 },
     { map: 'map-floral', x: 59.5, y: 60.5, label: '5', name: 'Morada', rooms: ['Morada'], cap: 2 },
-    { map: 'map-floral', x: 65, y: 58, label: '6', name: 'Mandarina', rooms: ['Mandarina'], cap: 2 }
+    { map: 'map-floral', x: 65, y: 58, label: '6', name: 'Mandarina', rooms: ['Mandarina'], cap: 2 },
+    { map: 'map-floral', x: 81, y: 25, label: 'Vertigo', rooms: ['V1','V2','V3'], cap: 6 }
   ];
   function showTip(pin, on) {
     var tip = $('tip-' + pin.map);
