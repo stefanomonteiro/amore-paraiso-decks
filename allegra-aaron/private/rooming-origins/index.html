@@ -154,7 +154,7 @@ textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3
   <img class="logo" src="logo.svg" alt="Amore Para&iacute;so">
   <div class="eyebrow">Ally &amp; Aaron &middot; Wedding Warmup</div>
   <h1>Who sleeps where at Origins</h1>
-  <p class="lead">January 5 to 7. Your group has five lodges at Origins Floral and three villas at Origins Astral: Mercury, Saturn and Jupiter. That is 14 bedrooms for 27 people, all marked on the maps. Place everyone, then send it to us and we pass it to Origins.</p>
+  <p class="lead">January 5 to 7. Your group has five lodges at Origins Floral and three villas at Origins Astral: Mercury, Saturn and Jupiter. That is 14 bedrooms for 27 people, all marked on the maps. If anyone would like a room of their own, Villa Vertigo at Floral adds three more bedrooms at an extra cost (below). Place everyone, then send it to us and we pass it to Origins.</p>
   <div class="steps">
     <span><b>1</b>Drag a name to a bedroom</span>
     <span><b>2</b>Send it to Stefano</span>
@@ -174,6 +174,7 @@ textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3
 
     <main>
       <div id="units"></div>
+      <div id="optUnits"></div>
 
       
 
@@ -233,7 +234,10 @@ textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3
     { key: 'Mercury', title: 'Villa Mercury', pill: '2 bedrooms', sub: 'Astral. One king bedroom and one twin room, each with its own bathroom, either side of the living area.',
       rooms: [['M1','King bedroom','King bed'],['M2','Twin room','Two single beds']] }
   ];
-  var OPT = [];
+  var OPT = [
+    { key: 'Vertigo', title: 'Villa Vertigo', pill: '3 bedrooms &middot; extra cost', sub: 'Floral. Origins\' aerial villa, built 5 meters above the ground. Three more bedrooms, so everyone can have a room of their own. Extra cost $7,109.20 for the two nights; meals are already included for everyone. Origins confirms the beds and that it is still free.',
+      rooms: [['V1','Bedroom 1',''],['V2','Bedroom 2',''],['V3','Bedroom 3','']] }
+  ];
   var START = {};
   var KEY = 'aa-origins-rooming-v2';
   var byId = {}; PARTIES.forEach(function (p) { byId[p.id] = p; });
@@ -335,8 +339,8 @@ textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3
     $('poolCount').textContent = left ? left : '';
     if (!selected) {
       $('status').innerHTML = left
-        ? '<b>' + left + '</b> ' + (left === 1 ? 'name' : 'names') + ' still to place &middot; ' + used + ' of ' + MAIN + ' bedrooms used'
-        : '<b>' + ppl + ' people</b> in ' + used + ' bedrooms';
+        ? '<b>' + left + '</b> ' + (left === 1 ? 'name' : 'names') + ' still to place &middot; ' + (used - extra) + ' of ' + MAIN + ' bedrooms used' + (extra ? ' + ' + extra + ' in Villa Vertigo' : '')
+        : '<b>' + ppl + ' people</b> in ' + used + ' bedrooms' + (extra ? ' &middot; ' + extra + ' in Villa Vertigo (extra cost)' : '');
     }
     $('send').disabled = left > 0;
     save();
@@ -405,6 +409,7 @@ textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3
   function lodgesUsed() { var n = 0; ROOMS.forEach(function (t) { if (t.unit === 'Lodge' && people(listOf(t.id)) > 0) n++; }); return n; }
 
   buildUnits(UNITS, $('units'));
+  buildUnits(OPT, $('optUnits'));
     buildPins();
   document.addEventListener('click', function (e) { if (!e.target.closest('.pin')) document.querySelectorAll('.tip.on').forEach(function (t) { t.classList.remove('on'); }); });
   document.querySelector('.pool').addEventListener('click', function () { if (selected) move(selected, $('pool')); });
